@@ -582,6 +582,13 @@ récentes qui l'interdit :
   0.29.0 est donc un changement d'image : essayé sur une base migrée par la
   2026.9.0 puis rouverte par la 2026.8.1, qui n'a rien à appliquer et démarre
   sans erreur. Le plugin d'e-mails reste activé là où la migration l'a mis.
+  0.32.0, sur pretix 2026.10 (canal `pretix2026.10`), n'en apporte aucune : la
+  2026.9.5 et la 2026.10.2 ont les mêmes migrations, celles des paquets
+  embarqués comprises (sources publiées sur PyPI comparées le 2026-12-27).
+  Revenir de 0.32.0 à 0.31.3 est donc aussi un changement d'image : essayé sur
+  une base PostgreSQL qui avait vendu sous la 2026.9.5, reprise par la
+  2026.10.2, qui y a vendu à son tour, puis rouverte par la 2026.9.5, qui vend
+  toujours et trouve le journal juste.
 - **Un correctif de pretix sur la même base : oui, s'il n'a pas de
   migration.** Le canal `pretix2026.7` suit les correctifs de pretix 2026.7 :
   0.27.1 est construite sur la 2026.7.1, les versions d'avant sur la 2026.7.0.
@@ -3172,7 +3179,12 @@ ligne est là parce que son absence coûte cher une fois la porte ouverte.
    onglet. L'app refuse de vendre dans un onglet ; c'est délibéré, une barre
    d'adresse au-dessus du panier et un geste de rafraîchissement en travers,
    c'est une vente perdue.
-3. Chaque iPhone et chaque iPad est en **iOS / iPadOS 18.4 ou plus récent**
+3. Le **nom de l'événement**, en haut de l'écran, est celui de ce soir, sur
+   chaque appareil. L'app reste sur le dernier événement choisi, même passé :
+   une caisse oubliée sur la soirée d'avant en propose encore les produits, et
+   y inscrit ses ventes. On en change dans *Réglages → Événement*, ce qui vide
+   le panier.
+4. Chaque iPhone et chaque iPad est en **iOS / iPadOS 18.4 ou plus récent**
    (*Réglages → Général → Informations*). Avant 18.4, une app ouverte depuis
    l'écran d'accueil ne sait pas garder l'écran allumé (bogue WebKit 254545) :
    il s'éteint au bout du délai de verrouillage automatique, en pleine file, et
@@ -3180,13 +3192,13 @@ ligne est là parce que son absence coûte cher une fois la porte ouverte.
    compte. Un appareil qui ne peut pas être mis à jour : *Réglages → Luminosité
    et affichage → Verrouillage automatique* sur **Jamais** pour la soirée, et
    branché si possible.
-4. Le **nom du caissier** est renseigné dans les réglages de chaque tablette. Il
+5. Le **nom du caissier** est renseigné dans les réglages de chaque tablette. Il
    part avec chaque vente et c'est ce qui rend la recette ventilable en fin de
    soirée.
-5. Le **rôle** de chaque appareil est le bon dans *Open POS → Appareils de
+6. Le **rôle** de chaque appareil est le bon dans *Open POS → Appareils de
    caisse* : caisse pour le bar, porte pour l'entrée. Un appareil sans rôle fait
    les deux, ce qui convient à une petite soirée et pas à un bar qui bouscule.
-6. Faire **une vente en mode test** sur chaque tablette, puis l'annuler. C'est
+7. Faire **une vente en mode test** sur chaque tablette, puis l'annuler. C'est
    le seul moyen de savoir que le token est encore valide, que l'événement est
    joignable et que l'écran répond. Le mode test ne se mélange pas à la recette.
    *Appareils de caisse* dit ensuite, sous chaque tablette, un **dernier
@@ -3194,36 +3206,36 @@ ligne est là parce que son absence coûte cher une fois la porte ouverte.
 
 **Le lecteur de carte**
 
-7. *Open POS → Lecteurs de carte* : le lecteur est **Appairé** et, dans la
+8. *Open POS → Lecteurs de carte* : le lecteur est **Appairé** et, dans la
    colonne *En ce moment*, **Prêt** — ce que disent aussi les *Réglages* de la
    caisse qui le pilote. « Inconnu » veut dire que le lecteur est
    trop ancien pour répondre à cette question et non qu'il est éteint ; « Hors
    ligne » veut dire qu'il l'est vraiment ; « Mise à jour en cours » veut dire
    attendre qu'il ait fini.
-8. La **batterie** affichée est suffisante, ou le lecteur est sur son socle.
-9. Si un lecteur affiche **Encaissement en cours** alors que personne
-   n'encaisse, presser **Effacer son écran** : il reste bloqué d'une soirée à
-   l'autre sinon, et refuse le premier paiement de la vôtre.
-10. Faire **un aller-retour à un euro** : une vente carte, puis son annulation.
+9. La **batterie** affichée est suffisante, ou le lecteur est sur son socle.
+10. Si un lecteur affiche **Encaissement en cours** alors que personne
+    n'encaisse, presser **Effacer son écran** : il reste bloqué d'une soirée à
+    l'autre sinon, et refuse le premier paiement de la vôtre.
+11. Faire **un aller-retour à un euro** : une vente carte, puis son annulation.
     C'est le seul test qui prouve la chaîne entière, du panier jusqu'au
     remboursement.
 
 **Le serveur**
 
-11. *Open POS → Ventes* : la chaîne du journal ne signale rien, et la section
+12. *Open POS → Ventes* : la chaîne du journal ne signale rien, et la section
     **Paiements carte sans vente** est vide. Si elle ne l'est pas, régler ces
     lignes avant d'en ajouter de nouvelles.
-12. Les **prix des produits** dans pretix sont ceux de ce soir. Un prix modifié
+13. Les **prix des produits** dans pretix sont ceux de ce soir. Un prix modifié
     pendant une vente est géré, mais c'est une seconde de flottement devant un
     client.
 
 **Les caisses espèces**
 
-13. *Open POS → Caisses espèces* : aucun tiroir n'est resté ouvert depuis une
+14. *Open POS → Caisses espèces* : aucun tiroir n'est resté ouvert depuis une
     soirée précédente. S'il y en a un, le fermer depuis son rapport, avec le
     montant si quelqu'un a compté le tiroir, sans sinon — ou le laisser faire à
     la caisse, qui le proposera.
-14. Juste avant l'ouverture des portes, sur un appareil de chaque tiroir :
+15. Juste avant l'ouverture des portes, sur un appareil de chaque tiroir :
     compter le fond et **ouvrir la caisse**. Une fois par tiroir ; les autres
     appareils du même tiroir le voient ouvert dans la minute, ou dès qu'on
     touche leur bandeau.
@@ -3272,8 +3284,8 @@ caisse ne dépend de SumUp que pour la carte.
 - la **recette de l'événement** : ventes, espèces, carte et total, pour cet
   appareil et pour tous les appareils, et le bouton **Détail de la recette**.
   Elle reste entière sur un appareil rattaché à une caisse espèces : c'est ce
-  que l'événement a vendu, pas ce que le tiroir devrait contenir, qui ne
-  s'affiche qu'à côté d'un comptage (§5septies) ;
+  que l'événement a vendu, pas ce que le tiroir doit contenir, qui s'affiche
+  dans le panneau de la caisse espèces tant qu'elle est ouverte (§5septies) ;
 - *Recharger le catalogue* et *Dépairer*. Le rechargement tourne jusqu'à la
   réponse et ne ferme les réglages qu'une fois le catalogue revenu ; s'il n'a
   pas pu l'être, les réglages restent ouverts et le disent, et la caisse garde
@@ -3889,7 +3901,7 @@ pretix et ses migrations désactivées — le schéma est construit depuis les
 modèles, ce qui la rend rapide (une dizaine de secondes).
 
 ```bash
-pip install "pretix==2026.8.*" && pip install --no-deps -e . && pip install pytest pytest-django
+pip install "pretix==2026.10.*" && pip install --no-deps -e . && pip install pytest pytest-django
 pytest
 
 # ou, sans rien installer sur la machine :
